@@ -13,22 +13,24 @@ let lite = calm || save || mem <= 2 || cores <= 2 || (!small() && (mem <= 4 || c
 root.classList.toggle('lite', !!lite);
 
 /* ---------- ١) الشخصيات ---------- */
-const HEAD_TOP = 19.4, HEAD = 12, M_HEAD = 42, M_TOP = 4;         // ارتفاع الراس على الكمبيوتر vw، وعلى الموبايل بوحدة --m
-const PLAY = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 4l13 8-13 8z"/></svg>', STOP = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6h12v12H6z"/></svg>';
-const strip = $('.cs'), dots = $('.dots');
+const HEAD_TOP = 19.4, HEAD = 12;                                  // بداية الراس وارتفاعه على الكمبيوتر vw
+// الموبايل: الستة في كادر واحد بصفين، بوحدة --m: [نص الراس من نص الشاشة, بداية الراس, ارتفاع الراس, الطبقة]
+const M = { habisha: [0, 0, 25, 1], faris: [31, 2, 25, 2], radwan: [-31, 2, 25, 2], zein: [31, 27, 27, 4], gaafar: [-31, 27, 27, 4], nasser: [0, 28, 29, 5] };
+const PLAY = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 4l13 8-13 8z"/></svg>';
+const strip = $('.cs'), hint = $('.hint'), HINT = hint.innerHTML;
 const people = C.map(([file, name, work, W0, h, t0, cx, z, x], i) => {
-  const k = HEAD / h, m = M_HEAD / h, el = document.createElement('div');
+  const k = HEAD / h, [mx, my, mh, mz] = M[file], m = mh / h, el = document.createElement('div');
   el.className = 'ch';
-  el.style.cssText = `--l:${x - cx * W0 * k}vw;--t:${HEAD_TOP - t0 * k}vw;--w:${W0 * k}vw;--z:${z};--x:${x}vw;--mx:${35 - cx * W0 * m};--mt:${M_TOP - t0 * m};--mw:${W0 * m}`;
+  el.style.cssText = `--l:${x - cx * W0 * k}vw;--t:${HEAD_TOP - t0 * k}vw;--w:${W0 * k}vw;--z:${z};--x:${x}vw;--mx:${mx - cx * W0 * m};--mt:${my - t0 * m};--mw:${W0 * m};--mz:${mz};--col:${mx};--row:${my > 20 ? 1 : 0}`;
   el.innerHTML = `<div class="c"><img alt="${name}" decoding="async" draggable="false" style="animation-delay:${-i * .9}s"><div class="h" style="clip-path:polygon(${Q[file][1]})"></div></div>
-<div class="l" role="button" tabindex="0" aria-label="اسمع صوت ${name}، ${work}"><b>${name}</b><span>${work}</span><em>«${Q[file][0]}»</em><div class="hear">${PLAY}<u>اسمع صوته</u></div></div>`;
-  strip.append(el); dots.append(document.createElement('i'));
+<div class="l" role="button" tabindex="0" aria-label="اسمع صوت ${name}، ${work}"><b>${name}</b><span>${work}</span><em>«${Q[file][0]}»</em></div>`;
+  strip.append(el);
   const p = { file, el, body: $('.c', el), img: $('img', el), label: $('.l', el), audio: null, src: '' };
   let tries = 0; p.fail = () => { if (tries++ < 4) setTimeout(() => { p.img.src = p.src; }, 1200 * tries); }; p.img.onerror = p.fail;   // نت مقطّع ← نحاول تاني
   p.body.onmouseenter = () => p.label.classList.add('on');
   p.body.onmouseleave = () => p.body.classList.contains('sp') || p.label.classList.remove('on');
-  el.onclick = e => { if (!tall() && !e.target.closest('.h,.l')) return; if (tall() && i !== cur) center(i); speak(p); };
-  p.label.onkeydown = e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); if (tall()) center(i); speak(p); } };
+  el.onclick = e => { if (e.target.closest('.h,.l')) speak(p); };
+  p.label.onkeydown = e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); speak(p); } };
   return p;
 });
 const put = (p, moving) => {                                      // الصورة الثابتة الأول، والمتحركة لما تخلص تحميل
@@ -41,40 +43,24 @@ const put = (p, moving) => {                                      // الصور�
     p.img.replaceWith(n); p.img = n; n.onerror = p.fail; const now = t && n.getAnimations()[0]; if (now) now.currentTime = t;
   }).catch(() => {});
 };
-let cur = 2, loaded = false, onPage1 = true;                      // البداية من ناصر الدسوقي
-function paint() {
-  people.forEach((p, i) => {
-    p.el.classList.toggle('cur', i === cur); dots.children[i].classList.toggle('on', i === cur);
-    put(p, loaded && !lite && (!tall() || (i === cur && onPage1)));
-  });
-}
-const center = (i, smooth = true) => { const e = people[i].el; strip.scrollTo({ left: strip.scrollLeft + e.getBoundingClientRect().left + e.offsetWidth / 2 - innerWidth / 2, behavior: smooth && !calm ? 'smooth' : 'auto' }); };
-let settle = 0;
-strip.addEventListener('scroll', () => {
-  clearTimeout(settle);
-  settle = setTimeout(() => {
-    if (!tall()) return;
-    let best = 0, d = 1e9; people.forEach((p, i) => { const r = p.el.getBoundingClientRect(), n = Math.abs(r.left + r.width / 2 - innerWidth / 2); if (n < d) { d = n; best = i; } });
-    if (best !== cur) { if (talking && talking !== people[best]) hush(); cur = best; paint(); }
-  }, 70);
-}, { passive: true });
+let loaded = false;
+const paint = () => people.forEach(p => put(p, loaded && !lite));
 
 /* الضغط على شخصية = صوتها وبس */
 let talking = null;
-const hearUI = (p, on) => { $('.hear', p.el).innerHTML = on ? STOP + '<u>وقّف</u>' : PLAY + '<u>اسمع صوته</u>'; };
 function hush() {
   if (!talking) return; const p = talking; talking = null;
-  p.audio.pause(); p.body.classList.remove('sp'); p.label.classList.remove('on'); page1.classList.remove('tk1'); hearUI(p, false);
+  p.audio.pause(); p.body.classList.remove('sp'); p.label.classList.remove('on'); page1.classList.remove('tk1'); hint.innerHTML = HINT;
 }
 function speak(p) {
   if (talking === p) return hush();
   hush(); talking = p;
   p.audio = p.audio || new Audio(`assets/audio/${p.file}.m4a`);
-  page1.classList.add('tk1'); p.body.classList.add('sp'); p.label.classList.add('on'); hearUI(p, true);
+  page1.classList.add('tk1'); p.body.classList.add('sp'); p.label.classList.add('on'); hint.textContent = '«' + Q[p.file][0] + '»';
   const done = () => talking === p && hush();
   p.audio.currentTime = 0; p.audio.onended = () => setTimeout(done, 350); p.audio.play().catch(done);
 }
-paint(); center(cur, false);
+paint();
 addEventListener('load', () => setTimeout(() => {
   loaded = true; paint(); people.forEach(p => { p.audio = p.audio || new Audio(`assets/audio/${p.file}.m4a`); });
   if (!lite) setTimeout(() => {                                   // لو الجهاز بيقطّع فعلًا، نحوّل للوضع الخفيف
@@ -161,7 +147,7 @@ addEventListener('keydown', e => {
   const d = { PageDown: 1, ArrowDown: 1, PageUp: -1, ArrowUp: -1 }[e.key];
   if (d) { e.preventDefault(); go(d); } else if (visible && e.key === 'ArrowLeft') show(at + 1); else if (visible && e.key === 'ArrowRight') show(at - 1);
 });
-/* اللمس: أي سحبة خفيفة لفوق أو لتحت = صفحة (أو عمل)، والسحب بالعرض بيقلّب الشخصيات أو الأعمال */
+/* اللمس: أي سحبة خفيفة لفوق أو لتحت = صفحة (أو عمل)، والسحب بالعرض بيقلّب الأعمال */
 let tx = 0, ty = 0, swipe = 0;                                    // 0 لسه، ‎±1 رأسي، 2 أفقي في السينما، 9 سيبه للمتصفح
 addEventListener('touchstart', e => {
   tx = e.touches[0].clientX; ty = e.touches[0].clientY;
@@ -189,7 +175,7 @@ addEventListener('click', e => soc.contains(e.target) || menu(false));
 addEventListener('scroll', () => menu(false), { passive: true });
 
 /* ---------- اللي مش ظاهر على الشاشة بيقف خالص ---------- */
-new IntersectionObserver(([e]) => { onPage1 = e.isIntersecting; page1.classList.toggle('off', !onPage1); if (!onPage1) hush(); if (tall()) paint(); }).observe(page1);
+new IntersectionObserver(([e]) => { page1.classList.toggle('off', !e.isIntersecting); if (!e.isIntersecting) hush(); }).observe(page1);
 new IntersectionObserver(([e]) => { if (e.isIntersecting) getArt(); }, { rootMargin: '60% 0px' }).observe(page2);
 new IntersectionObserver(([e]) => {
   const r = e.intersectionRatio; page2.classList.toggle('off', r === 0);
@@ -201,10 +187,10 @@ new IntersectionObserver(([e]) => {
 }, { threshold: [0, .5] }).observe(page3);
 document.addEventListener('visibilitychange', () => document.hidden && hush());
 
-/* لف الموبايل: نبدّل مقاسات الصور ونرجّع الشخصية في النص */
+/* لف الموبايل: نبدّل مقاسات الصور  */
 let mode = small() + '|' + tall();
 addEventListener('resize', () => {
   const m = small() + '|' + tall(); if (m === mode) return; mode = m;
-  strip.scrollLeft = 0; paint(); if (tall()) center(cur, false); if (at >= 0) show(at);
+  paint(); if (at >= 0) show(at);
   art = null; if (inside) { page2.classList.remove('in', 'rest', 'say'); enter(); }
 });
