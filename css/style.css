@@ -101,7 +101,7 @@ h1{top:calc(var(--m)*13);font-size:calc(var(--m)*36);line-height:.98;white-space
 .v{width:100%;height:calc(var(--h)*100);min-height:460px;--sw:min(92vw,var(--m)*92)}@supports(height:1dvh){.v{height:100dvh}}
 .sc{left:calc(50% - var(--sw)/2);top:calc(var(--m)*15);width:var(--sw);aspect-ratio:884/750;transform:none}.sc .sh{display:none}
 .tx{left:6vw;right:calc(var(--m)*49);width:auto;top:calc(var(--m)*98)}.tx small{font-size:calc(var(--m)*3.4)}.tx h2{font-size:calc(var(--m)*8.2)}.tx p{font-size:calc(var(--m)*3.9);line-height:1.55}.tx p+p{font-size:calc(var(--m)*3.5);margin-top:calc(var(--m)*.8)}
-.mn{right:calc(var(--m)*-7);bottom:calc(var(--m)*8);height:calc(100% - var(--m)*96);max-height:calc(var(--m)*118);padding:8px 4px 0}
+.mn{right:calc(var(--m)*-13);bottom:calc(var(--m)*8);height:calc(100% - var(--m)*96);max-height:calc(var(--m)*118);padding:8px 4px 0}
 .tl{left:5vw;right:5vw;width:auto;bottom:calc(var(--m)*2.5);gap:2.4vw}.tl .bt{width:46px;height:46px}.tk button{height:46px;pointer-events:none}.tk button::before{height:8px;margin-top:-4px}.tk button.on::before{height:18px;margin-top:-9px}.yr{font-size:max(calc(var(--m)*4.6),16px);min-width:44px}
 p .w>span{filter:none}
 .by,.s .by,.v .by{bottom:calc(var(--m)*2.4);font-size:clamp(13px,calc(var(--m)*3.7),24px)}
